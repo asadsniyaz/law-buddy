@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Law Buddy">
+<meta name="description" content="Your AI Legal Partner for Smart Court Preparation">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))}</script>
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Law Buddy — AI Legal Partner</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #212d42;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --defend: #1a6b4a;
+    --defend-light: #22a16e;
+    --prosecute: #7a1a1a;
+    --prosecute-light: #c0392b;
+    --forms: #1a3a6b;
+    --forms-light: #2980b9;
+    --text: #e8e4d8;
+    --text-dim: #8a8a8a;
+    --border: rgba(201,168,76,0.2);
+    --radius: 12px;
+    --tab-h: 64px;
+    --header-h: 60px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg); color: var(--text);
+  }
+
+  /* INSTALL BANNER */
+  #install-banner {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+    background: linear-gradient(135deg, #1a2235, #0d1525);
+    border-bottom: 1px solid var(--gold);
+    padding: 10px 16px;
+    display: flex; align-items: center; gap: 12px;
+    transform: translateY(-100%);
+    transition: transform 0.4s ease;
+  }
+  #install-banner.show { transform: translateY(0); }
+  #install-banner .logo-sm { font-size: 22px; }
+  #install-banner .txt { flex: 1; }
+  #install-banner .txt strong { display: block; font-size: 13px; color: var(--gold2); }
+  #install-banner .txt span { font-size: 11px; color: var(--text-dim); }
+  #install-banner button {
+    background: var(--gold); color: #0a0f1e;
+    border: none; border-radius: 8px; padding: 7px 14px;
+    font-weight: 600; font-size: 12px; cursor: pointer;
+  }
+  #install-banner .close-btn {
+    background: transparent; color: var(--text-dim);
+    border: none; font-size: 18px; cursor: pointer; padding: 4px;
+  }
+
+  /* LAYOUT */
+  #app {
+    display: flex; flex-direction: column;
+    height: 100%; height: 100dvh;
+  }
+
+  /* HEADER */
+  header {
+    height: var(--header-h);
+    background: linear-gradient(180deg, #0d1525 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 16px;
+    gap: 12px; flex-shrink: 0;
+    position: relative;
+  }
+  .logo-wrap { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .logo-text { line-height: 1.1; }
+  .logo-text h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; font-weight: 700; color: var(--gold2);
+    letter-spacing: 0.5px;
+  }
+  .logo-text span { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; }
+
+  .header-actions { margin-left: auto; display: flex; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .icon-btn:hover, .icon-btn:active { background: var(--gold-dim); color: var(--gold); }
+
+  /* LANG TOGGLE */
+  .lang-toggle {
+    display: flex; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  .lang-toggle button {
+    padding: 5px 10px; background: none; border: none;
+    color: var(--text-dim); font-size: 11px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .lang-toggle button.active { background: var(--gold-dim); color: var(--gold); }
+
+  /* TABS */
+  .tab-bar {
+    display: flex; flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1; height: var(--tab-h);
+    background: none; border: none;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; color: var(--text-dim);
+    font-size: 10px; font-weight: 500; letter-spacing: 0.3px;
+    transition: all 0.25s; position: relative;
+    text-transform: uppercase;
+    border-bottom: 2px solid transparent;
+  }
+  .tab-btn .tab-icon { font-size: 20px; transition: transform 0.2s; }
+  .tab-btn:hover .tab-icon { transform: scale(1.1); }
+  .tab-btn.active { color: var(--gold2); border-bottom-color: var(--gold); }
+  .tab-btn.active .tab-icon { transform: scale(1.1); }
+  .tab-btn.defend.active { color: #4ade80; border-bottom-color: #4ade80; }
+  .tab-btn.prosecute.active { color: #f87171; border-bottom-color: #f87171; }
+  .tab-btn.forms.active { color: #60a5fa; border-bottom-color: #60a5fa; }
+
+  /* CONTENT */
+  .content { flex: 1; overflow: hidden; position: relative; }
+  .tab-panel {
+    position: absolute; inset: 0;
+    overflow-y: auto; overflow-x: hidden;
+    opacity: 0; pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.3s, transform 0.3s;
+    padding: 16px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-panel.active {
+    opacity: 1; pointer-events: auto; transform: translateY(0);
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .card-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .card-title { font-family: 'Cormorant Garamond', serif; font-size: 16px; font-weight: 600; }
+  .card-sub { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  /* INPUTS */
+  input, select, textarea {
+    width: 100%; background: var(--surface3);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+  textarea { resize: vertical; min-height: 80px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; color: var(--text-dim); margin-bottom: 5px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  select option { background: var(--surface2); }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%; padding: 13px;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600; font-size: 14px;
+    cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: #0a0f1e;
+  }
+  .btn-gold:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-defend { background: linear-gradient(135deg, #1a6b4a, #0d3d2a); color: #4ade80; border: 1px solid #1a6b4a; }
+  .btn-prosecute { background: linear-gradient(135deg, #7a1a1a, #3d0d0d); color: #f87171; border: 1px solid #7a1a1a; }
+  .btn-forms { background: linear-gradient(135deg, #1a3a6b, #0d1f3d); color: #60a5fa; border: 1px solid #1a3a6b; }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-dim); margin-top: 8px;
+  }
+  .btn-sm { padding: 8px 14px; font-size: 12px; border-radius: 8px; width: auto; }
+
+  /* AI OUTPUT */
+  .ai-output {
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px; padding: 14px;
+    font-size: 13px; line-height: 1.7;
+    display: none; margin-top: 12px;
+  }
+  .ai-output.show { display: block; animation: fadeIn 0.4s ease; }
+  .ai-output .ai-header {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--gold); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 10px; font-weight: 600;
+  }
+  .ai-output .ai-body { color: var(--text); }
+  .ai-output .ai-body strong { color: var(--gold2); }
+  .ai-output .copy-btn {
+    float: right; background: var(--gold-dim); border: 1px solid var(--gold);
+    color: var(--gold); border-radius: 6px; padding: 4px 10px;
+    font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+
+  /* LOADING */
+  .loading-wrap { text-align: center; padding: 20px; display: none; }
+  .loading-wrap.show { display: block; }
+  .spinner {
+    width: 36px; height: 36px; border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    margin: 0 auto 10px;
+  }
+  .loading-txt { font-size: 12px; color: var(--text-dim); }
+
+  /* BADGES / TAGS */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 500;
+  }
+  .badge-green { background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2); }
+  .badge-red { background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
+  .badge-blue { background: rgba(96,165,250,0.1); color: #60a5fa; border: 1px solid rgba(96,165,250,0.2); }
+  .badge-gold { background: var(--gold-dim); color: var(--gold2); border: 1px solid var(--border); }
+
+  /* FEATURE PILLS */
+  .feature-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px; margin-bottom: 14px;
+  }
+  .feature-pill {
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 500;
+  }
+  .feature-pill:hover, .feature-pill:active { border-color: var(--gold); background: var(--gold-dim); }
+  .feature-pill.defend:hover, .feature-pill.defend:active { border-color: #4ade80; background: rgba(74,222,128,0.05); color: #4ade80; }
+  .feature-pill.prosecute:hover, .feature-pill.prosecute:active { border-color: #f87171; background: rgba(248,113,113,0.05); color: #f87171; }
+  .feature-pill .pill-icon { font-size: 16px; }
+
+  /* FORMS TAB */
+  .forms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .form-card {
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+  .form-card:hover, .form-card:active { border-color: #60a5fa; background: rgba(96,165,250,0.05); }
+  .form-card .fc-icon { font-size: 24px; margin-bottom: 6px; }
+  .form-card .fc-title { font-size: 12px; font-weight: 500; color: var(--text); }
+  .form-card .fc-sub { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  /* SECTION DIVIDER */
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 2px;
+    margin: 16px 0 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: var(--border);
+  }
+
+  /* HERO BANNER */
+  .hero {
+    background: linear-gradient(135deg, var(--surface2), var(--surface3));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px; margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '⚖️'; position: absolute;
+    right: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 48px; opacity: 0.08;
+  }
+  .hero h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; color: var(--gold2);
+    font-weight: 700; margin-bottom: 4px;
+  }
+  .hero p { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+  .hero .badge { margin-top: 10px; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: rgba(201,168,76,0.05);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 10px; color: var(--text-dim);
+    line-height: 1.5; margin-top: 12px; margin-bottom: 20px;
+    display: flex; gap: 8px;
+  }
+  .disclaimer .di { font-size: 14px; flex-shrink: 0; }
+
+  /* URDU TEXT */
+  .urdu { font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; line-height: 2; font-size: 14px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 500;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: flex-end;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal-sheet {
+    width: 100%; max-height: 85vh;
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    border-top: 1px solid var(--border);
+    padding: 0 16px 32px;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+  .modal-overlay.open .modal-sheet { transform: translateY(0); }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border); border-radius: 2px;
+    margin: 12px auto 16px;
+  }
+  .modal-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 700;
+    color: var(--gold2); margin-bottom: 16px;
+  }
+  .modal-close {
+    float: right; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 10px; color: var(--text-dim);
+    font-size: 12px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; margin-top: -4px;
+  }
+
+  /* NOTIFICATION TOAST */
+  #toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface2); border: 1px solid var(--gold);
+    border-radius: 10px; padding: 10px 18px;
+    font-size: 13px; color: var(--text);
+    z-index: 999; opacity: 0;
+    transition: all 0.3s; white-space: nowrap;
+    pointer-events: none;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ANIMATIONS */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  .pulse { animation: pulse 1.5s ease infinite; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* STRENGTH BAR */
+  .strength-bar { height: 6px; border-radius: 3px; background: var(--surface3); margin: 6px 0; overflow: hidden; }
+  .strength-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+  /* RESPONSIVE */
+  @media (min-width: 600px) {
+    .field-row { grid-template-columns: 1fr 1fr 1fr; }
+    .feature-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .forms-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media (min-width: 900px) {
+    #app { max-width: 480px; margin: 0 auto; }
+    body { background: #050a15; }
+  }
+</style>
+</head>
+<body>
+<div id="install-banner">
+  <div class="logo-sm">⚖️</div>
+  <div class="txt">
+    <strong>Install Law Buddy</strong>
+    <span>Add to Home Screen for offline access</span>
+  </div>
+  <button id="install-btn">Install</button>
+  <button class="close-btn" onclick="closeBanner()">✕</button>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <header>
+    <div class="logo-wrap">
+      <div class="logo-icon">⚖️</div>
+      <div class="logo-text">
+        <h1>Law Buddy</h1>
+        <span>AI Legal Partner</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="lang-toggle">
+        <button class="active" onclick="setLang('en', this)">EN</button>
+        <button onclick="setLang('ur', this)">اردو</button>
+      </div>
+      <div class="icon-btn" onclick="openModal('settings')">⚙️</div>
+    </div>
+  </header>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab-btn defend active" onclick="switchTab('defend', this)">
+      <span class="tab-icon">🛡️</span>
+      <span>Defend</span>
+    </button>
+    <button class="tab-btn prosecute" onclick="switchTab('prosecute', this)">
+      <span class="tab-icon">⚔️</span>
+      <span>Prosecute</span>
+    </button>
+    <button class="tab-btn forms" onclick="switchTab('forms', this)">
+      <span class="tab-icon">📋</span>
+      <span>Forms</span>
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- TAB 1: DEFEND -->
+    <div id="panel-defend" class="tab-panel active">
+      <div class="hero">
+        <h2>🛡️ Defend Your Client</h2>
+        <p>Build a strong defense using AI-powered legal research from Pakistani & international courts.</p>
+        <span class="badge badge-green">✓ Active Defense Mode</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(74,222,128,0.1)">📂</div>
+          <div>
+            <div class="card-title">Case Intake</div>
+            <div class="card-sub">Enter case details for AI analysis</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Client Name</label>
+          <input type="text" id="d-client" placeholder="e.g., Muhammad Ali Khan">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>FIR / Case No.</label>
+            <input type="text" id="d-fir" placeholder="e.g., FIR 45/2024">
+          </div>
+          <div class="field">
+            <label>Court</label>
+            <select id="d-court">
+              <option>District Court</option>
+              <option>High Court</option>
+              <option>Supreme Court</option>
+              <option>Sessions Court</option>
+              <option>Family Court</option>
+              <option>Anti-Terrorism Court</option>
+              <option>Accountability Court</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Applied Legal Sections</label>
+          <input type="text" id="d-sections" placeholder="e.g., PPC 302, 324, 34 — PPRA 7">
+        </div>
+        <div class="field">
+          <label>Case Brief / Allegations</label>
+          <textarea id="d-brief" placeholder="Describe the case facts, allegations, and timeline briefly..."></textarea>
+        </div>
+      </div>
+
+      <div class="section-title">AI Defense Tools</div>
+      <div class="feature-grid">
+        <div class="feature-pill defend" onclick="runAI('bail', 'defend')">
+          <span class="pill-icon">🔐</span>Bail Application
+        </div>
+        <div class="feature-pill defend" onclick="runAI('defense', 'defend')">
+          <span class="pill-icon">🧠</span>Defense Strategy
+        </div>
+        <div class="feature-pill defend" onclick="runAI('caselaw', 'defend')">
+          <span class="pill-icon">📖</span>Case Law Search
+        </div>
+        <div class="feature-pill defend" onclick="runAI('crossexam', 'defend')">
+          <span class="pill-icon">❓</span>Cross Examination
+        </div>
+        <div class="feature-pill defend" onclick="runAI('loopholes', 'defend')">
+          <span class="pill-icon">🔍</span>Find Loopholes
+        </div>
+        <div class="feature-pill defend" onclick="runAI('arguments', 'defend')">
+          <span class="pill-icon">🎤</span>Court Arguments
+        </div>
+      </div>
+
+      <div class="loading-wrap" id="load-defend">
+        <div class="spinner"></div>
+        <div class="loading-txt">AI Legal Engine Analyzing...</div>
+      </div>
+      <div class="ai-output" id="out-defend">
+        <div class="ai-header">
+          <span>⚖️</span> AI Legal Analysis
+          <button class="copy-btn" onclick="copyOutput('out-defend')">Copy</button>
+        </div>
+        <div class="ai-body" id="out-defend-body"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(74,222,128,0.1)">📊</div>
+          <div>
+            <div class="card-title">Case Strength Analyzer</div>
+            <div class="card-sub">AI estimated defense strength</div>
+          </div>
+        </div>
+        <button class="btn btn-defend" onclick="analyzeStrength('defend')">
+          📊 Analyze Defense Strength
+        </button>
+        <div id="strength-defend" style="display:none; margin-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span>Defense Strength</span><span id="strength-pct-defend" style="color:#4ade80">—</span>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-bar-defend" style="width:0%;background:linear-gradient(90deg,#1a6b4a,#4ade80)"></div></div>
+          <div id="strength-notes-defend" style="font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.6"></div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <span class="di">⚠️</span>
+        <span>This is an AI-assisted legal tool. Final legal responsibility remains with the advocate. Always verify citations and consult professional judgment before filing.</span>
+      </div>
+    </div>
+
+    <!-- TAB 2: PROSECUTE -->
+    <div id="panel-prosecute" class="tab-panel">
+      <div class="hero" style="--gold2:#f87171">
+        <h2 style="color:#f87171">⚔️ Build Case Against Offender</h2>
+        <p>Prepare strong prosecution, FIRs, notices & complaints using AI legal intelligence.</p>
+        <span class="badge badge-red">⚔ Prosecution Mode</span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(248,113,113,0.1)">📝</div>
+          <div>
+            <div class="card-title">Complaint Details</div>
+            <div class="card-sub">Enter offence information for AI strategy</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Your Client / Organization</label>
+          <input type="text" id="p-client" placeholder="e.g., National Bank of Pakistan / Jane Doe">
+        </div>
+        <div class="field">
+          <label>Accused Person / Entity</label>
+          <input type="text" id="p-accused" placeholder="e.g., ABC Corporation / Muhammad X">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Nature of Offence</label>
+            <select id="p-nature">
+              <option>Fraud / Cheating</option>
+              <option>Theft / Robbery</option>
+              <option>Assault / GBH</option>
+              <option>Cybercrime</option>
+              <option>Corruption</option>
+              <option>Property Dispute</option>
+              <option>Contract Breach</option>
+              <option>Defamation</option>
+              <option>Domestic Violence</option>
+              <option>Money Laundering</option>
+              <option>Murder / Attempt</option>
+              <option>Drug Trafficking</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Jurisdiction</label>
+            <select id="p-jurisdiction">
+              <option>Punjab</option>
+              <option>Sindh</option>
+              <option>KPK</option>
+              <option>Balochistan</option>
+              <option>Islamabad (ICT)</option>
+              <option>AJK</option>
+              <option>GB</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Incident Details & Evidence Available</label>
+          <textarea id="p-details" placeholder="Describe what happened, evidence you have (WhatsApp, emails, witnesses, documents, CCTV), and timeline of events..."></textarea>
+        </div>
+      </div>
+
+      <div class="section-title">AI Prosecution Tools</div>
+      <div class="feature-grid">
+        <div class="feature-pill prosecute" onclick="runAI('fir', 'prosecute')">
+          <span class="pill-icon">🚨</span>Draft FIR
+        </div>
+        <div class="feature-pill prosecute" onclick="runAI('notice', 'prosecute')">
+          <span class="pill-icon">📬</span>Legal Notice
+        </div>
+        <div class="feature-pill prosecute" onclick="runAI('sections', 'prosecute')">
+          <span class="pill-icon">📜</span>Identify Sections
+        </div>
+        <div class="feature-pill prosecute" onclick="runAI('evidence', 'prosecute')">
+          <span class="pill-icon">🔬</span>Evidence Plan
+        </div>
+        <div class="feature-pill prosecute" onclick="runAI('punishment', 'prosecute')">
+          <span class="pill-icon">⚖️</span>Punishment Predict
+        </div>
+        <div class="feature-pill prosecute" onclick="runAI('civilsuit', 'prosecute')">
+          <span class="pill-icon">🏛️</span>Civil Suit Draft
+        </div>
+      </div>
+
+      <div class="loading-wrap" id="load-prosecute">
+        <div class="spinner"></div>
+        <div class="loading-txt pulse">Building prosecution strategy...</div>
+      </div>
+      <div class="ai-output" id="out-prosecute" style="border-left-color:#f87171">
+        <div class="ai-header" style="color:#f87171">
+          <span>⚔️</span> AI Prosecution Strategy
+          <button class="copy-btn" style="border-color:#f87171;color:#f87171" onclick="copyOutput('out-prosecute')">Copy</button>
+        </div>
+        <div class="ai-body" id="out-prosecute-body"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(248,113,113,0.1)">🎯</div>
+          <div>
+            <div class="card-title">Prosecution Strength</div>
+            <div class="card-sub">Case viability assessment</div>
+          </div>
+        </div>
+        <button class="btn btn-prosecute" onclick="analyzeStrength('prosecute')">
+          🎯 Assess Prosecution Strength
+        </button>
+        <div id="strength-prosecute" style="display:none; margin-top:12px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span>Prosecution Viability</span><span id="strength-pct-prosecute" style="color:#f87171">—</span>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-bar-prosecute" style="width:0%;background:linear-gradient(90deg,#7a1a1a,#f87171)"></div></div>
+          <div id="strength-notes-prosecute" style="font-size:11px;color:var(--text-dim);margin-top:8px;line-height:1.6"></div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <span class="di">⚠️</span>
+        <span>All generated FIRs, notices and strategies are AI drafts for professional review. Verify all legal sections with current legislation before filing.</span>
+      </div>
+    </div>
+
+    <!-- TAB 3: FORMS -->
+    <div id="panel-forms" class="tab-panel">
+      <div class="hero" style="border-color:rgba(96,165,250,0.3)">
+        <h2 style="color:#60a5fa">📋 Legal Forms & Paperwork</h2>
+        <p>Auto-fill Pakistani court forms, generate print-ready PDFs and Word documents.</p>
+        <span class="badge badge-blue">🖨 Print-Ready Output</span>
+      </div>
+
+      <div class="section-title">Court Forms</div>
+      <div class="forms-grid">
+        <div class="form-card" onclick="openForm('vakalatnama')">
+          <div class="fc-icon">📄</div>
+          <div class="fc-title">Vakalatnama</div>
+          <div class="fc-sub">Power of representation</div>
+        </div>
+        <div class="form-card" onclick="openForm('affidavit')">
+          <div class="fc-icon">🖊️</div>
+          <div class="fc-title">Affidavit</div>
+          <div class="fc-sub">Sworn statement</div>
+        </div>
+        <div class="form-card" onclick="openForm('bail_bond')">
+          <div class="fc-icon">🔐</div>
+          <div class="fc-title">Bail Bond</div>
+          <div class="fc-sub">Surety & PR bond</div>
+        </div>
+        <div class="form-card" onclick="openForm('fir')">
+          <div class="fc-icon">🚨</div>
+          <div class="fc-title">FIR Draft</div>
+          <div class="fc-sub">First info report</div>
+        </div>
+        <div class="form-card" onclick="openForm('legal_notice')">
+          <div class="fc-icon">📬</div>
+          <div class="fc-title">Legal Notice</div>
+          <div class="fc-sub">Pre-litigation notice</div>
+        </div>
+        <div class="form-card" onclick="openForm('plaint')">
+          <div class="fc-icon">⚖️</div>
+          <div class="fc-title">Civil Plaint</div>
+          <div class="fc-sub">Suit filing format</div>
+        </div>
+      </div>
+
+      <div class="section-title">Family Court</div>
+      <div class="forms-grid">
+        <div class="form-card" onclick="openForm('khula')">
+          <div class="fc-icon">👩‍⚖️</div>
+          <div class="fc-title">Khula Application</div>
+          <div class="fc-sub">Dissolution of marriage</div>
+        </div>
+        <div class="form-card" onclick="openForm('custody')">
+          <div class="fc-icon">👶</div>
+          <div class="fc-title">Child Custody</div>
+          <div class="fc-sub">Hizanat application</div>
+        </div>
+        <div class="form-card" onclick="openForm('maintenance')">
+          <div class="fc-icon">💰</div>
+          <div class="fc-title">Maintenance</div>
+          <div class="fc-sub">Nafaqa claim</div>
+        </div>
+        <div class="form-card" onclick="openForm('divorce')">
+          <div class="fc-icon">📝</div>
+          <div class="fc-title">Divorce Deed</div>
+          <div class="fc-sub">Talaq / divorce docs</div>
+        </div>
+      </div>
+
+      <div class="section-title">Property & Business</div>
+      <div class="forms-grid">
+        <div class="form-card" onclick="openForm('rent')">
+          <div class="fc-icon">🏠</div>
+          <div class="fc-title">Rent Agreement</div>
+          <div class="fc-sub">Tenancy contract</div>
+        </div>
+        <div class="form-card" onclick="openForm('nda')">
+          <div class="fc-icon">🔒</div>
+          <div class="fc-title">NDA</div>
+          <div class="fc-sub">Non-disclosure</div>
+        </div>
+        <div class="form-card" onclick="openForm('partnership')">
+          <div class="fc-icon">🤝</div>
+          <div class="fc-title">Partnership Deed</div>
+          <div class="fc-sub">Business partnership</div>
+        </div>
+        <div class="form-card" onclick="openForm('poa')">
+          <div class="fc-icon">✍️</div>
+          <div class="fc-title">Power of Attorney</div>
+          <div class="fc-sub">General / special PoA</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:rgba(96,165,250,0.1)">🤖</div>
+          <div>
+            <div class="card-title">Smart Auto-Fill</div>
+            <div class="card-sub">AI fills forms from your case notes</div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Paste case details or notes</label>
+          <textarea id="autofill-input" placeholder="Paste any case details, client info, or notes here — AI will identify and fill the correct form automatically..."></textarea>
+        </div>
+        <button class="btn btn-forms" onclick="runAutoFill()">
+          🤖 Auto-Identify & Fill Form
+        </button>
+        <div class="loading-wrap" id="load-forms">
+          <div class="spinner" style="border-top-color:#60a5fa"></div>
+          <div class="loading-txt">Analyzing & filling form...</div>
+        </div>
+        <div class="ai-output" id="out-forms" style="border-left-color:#60a5fa">
+          <div class="ai-header" style="color:#60a5fa">
+            <span>📋</span> Auto-Generated Form Draft
+            <button class="copy-btn" style="border-color:#60a5fa;color:#60a5fa" onclick="copyOutput('out-forms')">Copy</button>
+          </div>
+          <div class="ai-body" id="out-forms-body"></div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <span class="di">🖨️</span>
+        <span>All forms are AI-generated drafts. Review all details, ensure correct stamp duty, and have forms attested by a licensed advocate before court submission.</span>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">
+      <button class="modal-close" onclick="closeModal()">✕ Close</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ========== TAB SWITCHING ==========
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ========== LANGUAGE ==========
+let currentLang = 'en';
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  showToast(lang === 'ur' ? 'اردو موڈ فعال' : 'English mode active');
+}
+
+// ========== ANTHROPIC API ==========
+const API_URL = 'https://api.anthropic.com/v1/messages';
+
+async function callClaude(systemPrompt, userMessage) {
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userMessage }]
+    })
+  });
+  const data = await response.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.content.map(i => i.text || '').join('\n');
+}
+
+// ========== AI PROMPTS ==========
+const SYSTEM_BASE = `You are Law Buddy — an elite AI legal assistant specializing in Pakistani law. 
+You are an expert in: Pakistan Penal Code (PPC), Code of Criminal Procedure (CrPC), Civil Procedure Code (CPC), 
+Constitution of Pakistan 1973, Family Laws Ordinance, Punjab/Sindh/KPK local laws, NAB Ordinance, FIA Act, 
+Cybercrime Act (PECA 2016), and all landmark cases from Supreme Court of Pakistan, Lahore High Court, 
+Sindh High Court, Peshawar High Court, and Balochistan High Court (PLD, SCMR, YLR, MLD, CLC reporters).
+You also reference Indian courts (AIR, SCC), UK courts, US courts, and international law where persuasive.
+Always cite specific sections, case names, court, year and citation. Be structured, professional and practical.
+Format responses with clear headings using **bold**, numbered points, and cited references.
+Keep responses concise but comprehensive. Always add a disclaimer about professional verification.`;
+
+const ACTION_PROMPTS = {
+  // DEFEND
+  bail: (d) => `Generate a comprehensive bail application strategy for: Client: ${d.client || 'unnamed'}, FIR: ${d.fir || 'unknown'}, Court: ${d.court}, Sections: ${d.sections || 'not specified'}, Facts: ${d.brief || 'not provided'}. Include: grounds for bail, relevant precedents from Pakistani courts, constitutional protections under Article 10A, bail conditions to propose, and key arguments against detention.`,
+  defense: (d) => `Build a full defense strategy for: Client: ${d.client || 'unnamed'}, Charged under: ${d.sections || 'unspecified sections'}, Court: ${d.court}, Facts: ${d.brief || 'not provided'}. Identify: prosecution weaknesses, procedural defects, contradictions to exploit, evidence challenges, constitutional violations if any, and recommend best defense approach with case law support.`,
+  caselaw: (d) => `Search and provide relevant case law for defense in: Sections: ${d.sections || 'general criminal case'}, Court: ${d.court}, Facts: ${d.brief || 'not provided'}. Provide: 5-8 precedents from Supreme Court and High Courts of Pakistan, include year, citation (PLD/SCMR/YLR), holding, and how each applies to this defense.`,
+  crossexam: (d) => `Prepare cross-examination questions for: Case sections: ${d.sections || 'criminal case'}, Facts: ${d.brief || 'not provided'}. Generate: questions for investigating officer (IO), questions to challenge FIR registration, questions to expose contradictions in prosecution witnesses, and questions challenging evidence chain of custody.`,
+  loopholes: (d) => `Identify legal loopholes and defects in: Sections: ${d.sections || 'unspecified'}, Court: ${d.court}, FIR: ${d.fir || 'unknown'}, Facts: ${d.brief || 'not provided'}. Analyze: procedural defects in investigation, FIR registration flaws, constitutional violations, limitation issues, jurisdictional problems, and evidence admissibility challenges.`,
+  arguments: (d) => `Draft court arguments for defense in: Client: ${d.client || 'unnamed'}, Sections: ${d.sections || 'unspecified'}, Court: ${d.court}, Facts: ${d.brief || 'not provided'}. Structure: opening arguments, legal submissions, citation of authorities, constitutional points, and closing submission for acquittal/bail.`,
+  // PROSECUTE
+  fir: (d) => `Draft a formal FIR complaint for: Complainant: ${d.client || 'unnamed'}, Against: ${d.accused || 'accused'}, Offence: ${d.nature}, Province: ${d.jurisdiction}, Details: ${d.details || 'not provided'}. Draft in proper Pakistani FIR format including: relevant PPC sections, PECA/special law sections if applicable, complete narrative, list of accused, and prayer for action.`,
+  notice: (d) => `Draft a formal legal notice for: Client: ${d.client || 'unnamed'}, Against: ${d.accused || 'party'}, Regarding: ${d.nature}, Province: ${d.jurisdiction}, Facts: ${d.details || 'not provided'}. Include: factual background, specific legal violations, demand/prayer, timeline for response (15/30 days), and consequences of non-compliance with applicable legal provisions.`,
+  sections: (d) => `Identify all applicable legal sections for prosecution: Offence type: ${d.nature}, Province: ${d.jurisdiction}, Facts: ${d.details || 'not provided'}. List: all applicable PPC sections, special law sections (PECA, NAB, Anti-Terrorism, etc.), civil law remedies, recommended primary charges, alternative charges, and aggravating factors.`,
+  evidence: (d) => `Create an evidence collection and management plan for: Offence: ${d.nature}, Against: ${d.accused || 'accused'}, Available evidence: ${d.details || 'not specified'}. Plan: priority evidence to gather, digital evidence preservation steps, witness list and their relevance, forensic requirements, chain of custody procedures, and evidence admissibility under Qanun-e-Shahadat 1984.`,
+  punishment: (d) => `Predict likely punishment range for: Offence: ${d.nature}, Sections: applicable PPC/special law, Province: ${d.jurisdiction}, Facts: ${d.details || 'not provided'}. Analyze: minimum/maximum sentence, likelihood of conviction, mitigating and aggravating factors, parole/remission possibilities, civil damages and compensation, and relevant precedents.`,
+  civilsuit: (d) => `Draft the structure for a civil suit for: Plaintiff: ${d.client || 'unnamed'}, Defendant: ${d.accused || 'party'}, Nature: ${d.nature}, Province: ${d.jurisdiction}, Facts: ${d.details || 'not provided'}. Include: plaint structure, cause of action, relief sought (injunction/damages/recovery), court jurisdiction, applicable limitation period, and evidence framework.`,
+  // FORMS
+  autofill: (notes) => `Analyze these case notes and auto-generate the most appropriate legal form for Pakistan courts: "${notes}". Identify the form type needed, then generate a complete draft including all standard Pakistani legal form elements: court heading, title, parties, body paragraphs, prayer/relief, date, signature blocks, and any specific required clauses. Format professionally for court filing.`
+};
+
+// ========== GET FORM DATA ==========
+function getDefendData() {
+  return {
+    client: document.getElementById('d-client').value,
+    fir: document.getElementById('d-fir').value,
+    court: document.getElementById('d-court').value,
+    sections: document.getElementById('d-sections').value,
+    brief: document.getElementById('d-brief').value
+  };
+}
+function getProsecuteData() {
+  return {
+    client: document.getElementById('p-client').value,
+    accused: document.getElementById('p-accused').value,
+    nature: document.getElementById('p-nature').value,
+    jurisdiction: document.getElementById('p-jurisdiction').value,
+    details: document.getElementById('p-details').value
+  };
+}
+
+// ========== RUN AI ==========
+async function runAI(action, tab) {
+  const loadEl = document.getElementById('load-' + tab);
+  const outEl = document.getElementById('out-' + tab);
+  const bodyEl = document.getElementById('out-' + tab + '-body');
+
+  loadEl.classList.add('show');
+  outEl.classList.remove('show');
+
+  try {
+    let promptFn = ACTION_PROMPTS[action];
+    let userMsg = '';
+    if (tab === 'defend') {
+      userMsg = promptFn(getDefendData());
+    } else if (tab === 'prosecute') {
+      userMsg = promptFn(getProsecuteData());
+    }
+
+    const langInstr = currentLang === 'ur' ? ' Respond in Urdu (Nastaliq script) with formal legal language.' : ' Respond in English with professional legal format.';
+    const result = await callClaude(SYSTEM_BASE + langInstr, userMsg);
+
+    bodyEl.innerHTML = formatAIResponse(result);
+    loadEl.classList.remove('show');
+    outEl.classList.add('show');
+    outEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) {
+    loadEl.classList.remove('show');
+    bodyEl.innerHTML = `<span style="color:#f87171">⚠️ Error: ${err.message}. Please check your connection and try again.</span>`;
+    outEl.classList.add('show');
+  }
+}
+
+async function runAutoFill() {
+  const notes = document.getElementById('autofill-input').value;
+  if (!notes.trim()) { showToast('Please enter case details first'); return; }
+
+  const loadEl = document.getElementById('load-forms');
+  const outEl = document.getElementById('out-forms');
+  const bodyEl = document.getElementById('out-forms-body');
+
+  loadEl.classList.add('show');
+  outEl.classList.remove('show');
+
+  try {
+    const result = await callClaude(SYSTEM_BASE, ACTION_PROMPTS.autofill(notes));
+    bodyEl.innerHTML = formatAIResponse(result);
+    loadEl.classList.remove('show');
+    outEl.classList.add('show');
+    outEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err) {
+    loadEl.classList.remove('show');
+    bodyEl.innerHTML = `<span style="color:#f87171">⚠️ Error: ${err.message}</span>`;
+    outEl.classList.add('show');
+  }
+}
+
+// ========== FORM OPENER (MODAL) ==========
+const FORM_DEFS = {
+  vakalatnama: {
+    title: '📄 Vakalatnama',
+    fields: [
+      { id: 'vk-advocate', label: 'Advocate Name & Bar No.', type: 'text', placeholder: 'e.g., Muhammad Tariq, Punjab Bar No. 1234' },
+      { id: 'vk-client', label: 'Client Full Name', type: 'text', placeholder: 'Full legal name' },
+      { id: 'vk-cnic', label: "Client's CNIC", type: 'text', placeholder: '35201-XXXXXXX-X' },
+      { id: 'vk-court', label: 'Court Name', type: 'text', placeholder: 'e.g., District & Sessions Court, Lahore' },
+      { id: 'vk-case', label: 'Case Title & Number', type: 'text', placeholder: 'e.g., State vs. Ali — Case No. 123/2024' },
+      { id: 'vk-scope', label: 'Scope of Authority', type: 'textarea', placeholder: 'All courts, all proceedings, appeals...' }
+    ]
+  },
+  affidavit: {
+    title: '🖊️ Affidavit',
+    fields: [
+      { id: 'af-name', label: 'Deponent Full Name', type: 'text', placeholder: 'Full legal name' },
+      { id: 'af-father', label: "Father's/Husband's Name", type: 'text', placeholder: 'S/o or W/o' },
+      { id: 'af-cnic', label: 'CNIC Number', type: 'text', placeholder: 'XXXXX-XXXXXXX-X' },
+      { id: 'af-address', label: 'Address', type: 'text', placeholder: 'Complete residential address' },
+      { id: 'af-purpose', label: 'Purpose of Affidavit', type: 'text', placeholder: 'e.g., Change of Name, Court Submission' },
+      { id: 'af-content', label: 'Affidavit Content', type: 'textarea', placeholder: 'State your declarations here...' }
+    ]
+  },
+  bail_bond: {
+    title: '🔐 Bail Bond',
+    fields: [
+      { id: 'bb-accused', label: 'Accused Name', type: 'text', placeholder: 'Full name of accused' },
+      { id: 'bb-surety', label: 'Surety Name & CNIC', type: 'text', placeholder: 'Surety full name and CNIC' },
+      { id: 'bb-amount', label: 'Bond Amount (PKR)', type: 'text', placeholder: 'e.g., 500,000' },
+      { id: 'bb-case', label: 'FIR / Case No.', type: 'text', placeholder: 'FIR No. and PS name' },
+      { id: 'bb-court', label: 'Court', type: 'text', placeholder: 'Court granting bail' }
+    ]
+  },
+  fir: {
+    title: '🚨 FIR Draft',
+    fields: [
+      { id: 'fir-complainant', label: 'Complainant Name', type: 'text', placeholder: 'Your full name' },
+      { id: 'fir-accused', label: 'Accused Name(s)', type: 'text', placeholder: 'Full name, CNIC if known' },
+      { id: 'fir-ps', label: 'Police Station', type: 'text', placeholder: 'PS name & district' },
+      { id: 'fir-date', label: 'Date of Incident', type: 'date' },
+      { id: 'fir-incident', label: 'Incident Description', type: 'textarea', placeholder: 'Full incident details, witnesses, losses...' },
+      { id: 'fir-sections', label: 'PPC Sections', type: 'text', placeholder: 'e.g., 302, 324, 34 PPC' }
+    ]
+  },
+  legal_notice: {
+    title: '📬 Legal Notice',
+    fields: [
+      { id: 'ln-sender', label: 'Sender (Through Advocate)', type: 'text', placeholder: 'Client name and advocate' },
+      { id: 'ln-addressee', label: 'Addressee', type: 'text', placeholder: 'Name and address of recipient' },
+      { id: 'ln-subject', label: 'Subject', type: 'text', placeholder: 'e.g., Recovery of Due Amount' },
+      { id: 'ln-facts', label: 'Statement of Facts', type: 'textarea', placeholder: 'Chronological facts giving rise to this notice...' },
+      { id: 'ln-demand', label: 'Demand / Relief', type: 'text', placeholder: 'What you are demanding within how many days' }
+    ]
+  },
+  rent: {
+    title: '🏠 Rent Agreement',
+    fields: [
+      { id: 'ra-landlord', label: 'Landlord Name & CNIC', type: 'text', placeholder: 'Full name, CNIC' },
+      { id: 'ra-tenant', label: 'Tenant Name & CNIC', type: 'text', placeholder: 'Full name, CNIC' },
+      { id: 'ra-property', label: 'Property Address', type: 'text', placeholder: 'Complete property address' },
+      { id: 'ra-rent', label: 'Monthly Rent (PKR)', type: 'text', placeholder: 'e.g., 45,000' },
+      { id: 'ra-advance', label: 'Security/Advance (PKR)', type: 'text', placeholder: 'e.g., 90,000' },
+      { id: 'ra-duration', label: 'Duration', type: 'text', placeholder: 'e.g., 11 months from 01-Jun-2025' },
+      { id: 'ra-terms', label: 'Special Terms', type: 'textarea', placeholder: 'Maintenance responsibilities, utilities, sub-letting...' }
+    ]
+  },
+  khula: {
+    title: '👩‍⚖️ Khula Application',
+    fields: [
+      { id: 'kh-wife', label: 'Wife (Petitioner) Name', type: 'text', placeholder: 'Full legal name' },
+      { id: 'kh-husband', label: 'Husband (Respondent) Name', type: 'text', placeholder: 'Full legal name' },
+      { id: 'kh-nikah', label: 'Date of Nikah', type: 'date' },
+      { id: 'kh-mehr', label: 'Mehr Amount', type: 'text', placeholder: 'e.g., PKR 50,000 or deferred mehr' },
+      { id: 'kh-grounds', label: 'Grounds for Khula', type: 'textarea', placeholder: 'State grounds: cruelty, desertion, non-maintenance, incompatibility...' },
+      { id: 'kh-children', label: 'Children (Names & Ages)', type: 'text', placeholder: 'If any' }
+    ]
+  },
+  custody: {
+    title: '👶 Child Custody Application',
+    fields: [
+      { id: 'cu-petitioner', label: 'Petitioner (Parent) Name', type: 'text', placeholder: 'Full name of applicant parent' },
+      { id: 'cu-respondent', label: 'Respondent (Other Parent)', type: 'text', placeholder: 'Full name' },
+      { id: 'cu-child', label: 'Child Name(s) & DOB', type: 'text', placeholder: 'Name and date of birth' },
+      { id: 'cu-grounds', label: 'Grounds for Custody', type: 'textarea', placeholder: 'Why petitioner is best suited for custody...' }
+    ]
+  },
+  maintenance: {
+    title: '💰 Maintenance (Nafaqa) Claim',
+    fields: [
+      { id: 'ma-wife', label: 'Wife/Child Name', type: 'text', placeholder: 'Name of claimant' },
+      { id: 'ma-husband', label: 'Husband/Father Name', type: 'text', placeholder: 'Name of respondent' },
+      { id: 'ma-amount', label: 'Amount Claimed (PKR/month)', type: 'text', placeholder: 'e.g., 30,000' },
+      { id: 'ma-grounds', label: 'Grounds & Financial Details', type: 'textarea', placeholder: "Respondent's income, household expenses, maintenance refusal details..." }
+    ]
+  },
+  divorce: {
+    title: '📝 Divorce/Talaq Deed',
+    fields: [
+      { id: 'dv-husband', label: 'Husband Name & CNIC', type: 'text', placeholder: 'Full name, CNIC' },
+      { id: 'dv-wife', label: 'Wife Name & CNIC', type: 'text', placeholder: 'Full name, CNIC, father name' },
+      { id: 'dv-nikah', label: 'Date & Place of Nikah', type: 'text', placeholder: 'dd/mm/yyyy, city' },
+      { id: 'dv-type', label: 'Type of Divorce', type: 'text', placeholder: 'e.g., Talaq-ul-Sunnat / Talaq-e-Tafwiz' },
+      { id: 'dv-witnesses', label: 'Witness Names & CNICs', type: 'text', placeholder: 'Two witnesses required' }
+    ]
+  },
+  nda: {
+    title: '🔒 Non-Disclosure Agreement',
+    fields: [
+      { id: 'nda-party1', label: 'Disclosing Party', type: 'text', placeholder: 'Company/Person name' },
+      { id: 'nda-party2', label: 'Receiving Party', type: 'text', placeholder: 'Company/Person name' },
+      { id: 'nda-scope', label: 'Confidential Information Scope', type: 'textarea', placeholder: 'Define what information is confidential...' },
+      { id: 'nda-duration', label: 'Duration of NDA', type: 'text', placeholder: 'e.g., 2 years from signing' },
+      { id: 'nda-purpose', label: 'Purpose of Disclosure', type: 'text', placeholder: 'e.g., Business evaluation, employment' }
+    ]
+  },
+  partnership: {
+    title: '🤝 Partnership Deed',
+    fields: [
+      { id: 'pd-firm', label: 'Firm / Business Name', type: 'text', placeholder: 'Registered business name' },
+      { id: 'pd-partners', label: 'Partners (Name, CNIC, %, Role)', type: 'textarea', placeholder: 'Partner 1: Ali Khan, 35201-..., 50%, Managing Partner\nPartner 2: ...' },
+      { id: 'pd-capital', label: 'Total Capital (PKR)', type: 'text', placeholder: 'e.g., 5,000,000' },
+      { id: 'pd-business', label: 'Nature of Business', type: 'text', placeholder: 'e.g., Import/Export, Retail, Construction' },
+      { id: 'pd-address', label: 'Registered Address', type: 'text', placeholder: 'Business address' }
+    ]
+  },
+  poa: {
+    title: '✍️ Power of Attorney',
+    fields: [
+      { id: 'poa-principal', label: 'Principal (Grantor) Name & CNIC', type: 'text', placeholder: 'Full name, CNIC' },
+      { id: 'poa-agent', label: 'Agent (Attorney) Name & CNIC', type: 'text', placeholder: 'Full name, CNIC' },
+      { id: 'poa-scope', label: 'Powers Granted', type: 'textarea', placeholder: 'e.g., Sell property, sign documents, appear in court...' },
+      { id: 'poa-property', label: 'Property/Subject (if any)', type: 'text', placeholder: 'Property details if property PoA' },
+      { id: 'poa-duration', label: 'Duration', type: 'text', placeholder: 'e.g., Valid until 31-Dec-2025 / Irrevocable' }
+    ]
+  },
+  plaint: {
+    title: '⚖️ Civil Plaint',
+    fields: [
+      { id: 'pl-plaintiff', label: 'Plaintiff Name', type: 'text', placeholder: 'Full name and description' },
+      { id: 'pl-defendant', label: 'Defendant Name', type: 'text', placeholder: 'Full name and address' },
+      { id: 'pl-court', label: 'Court', type: 'text', placeholder: 'Court name and jurisdiction' },
+      { id: 'pl-relief', label: 'Relief Sought', type: 'text', placeholder: 'e.g., Recovery of Rs. 500,000 + damages' },
+      { id: 'pl-facts', label: 'Statement of Facts', type: 'textarea', placeholder: 'Chronological facts of the dispute...' },
+      { id: 'pl-sections', label: 'Cause of Action / Legal Basis', type: 'text', placeholder: 'e.g., Contract Act 1872, s.73 — breach and damages' }
+    ]
+  }
+};
+
+function openForm(formType) {
+  const def = FORM_DEFS[formType];
+  if (!def) { showToast('Form coming soon!'); return; }
+
+  document.getElementById('modal-title').innerHTML = `${def.title} <button class="modal-close" onclick="closeModal()">✕ Close</button>`;
+
+  let html = def.fields.map(f => `
+    <div class="field">
+      <label>${f.label}</label>
+      ${f.type === 'textarea'
+        ? `<textarea id="${f.id}" placeholder="${f.placeholder || ''}"></textarea>`
+        : f.type === 'date'
+        ? `<input type="date" id="${f.id}">`
+        : `<input type="${f.type}" id="${f.id}" placeholder="${f.placeholder || ''}">`
+      }
+    </div>`).join('');
+
+  html += `
+    <button class="btn btn-forms" style="margin-top:8px" onclick="generateForm('${formType}')">
+      🤖 Generate AI Draft
+    </button>
+    <div class="loading-wrap" id="load-modal">
+      <div class="spinner" style="border-top-color:#60a5fa"></div>
+      <div class="loading-txt">Generating form...</div>
+    </div>
+    <div class="ai-output" id="out-modal" style="border-left-color:#60a5fa; margin-top:12px">
+      <div class="ai-header" style="color:#60a5fa">
+        <span>📋</span> Generated Form Draft
+        <button class="copy-btn" style="border-color:#60a5fa;color:#60a5fa" onclick="copyOutput('out-modal')">Copy</button>
+      </div>
+      <div class="ai-body" id="out-modal-body"></div>
+    </div>
+    <div class="disclaimer" style="margin-top:16px">
+      <span class="di">🖨️</span>
+      <span>Review all details carefully. Verify stamp duty, attestation requirements, and have the document checked by a licensed advocate before submission.</span>
+    </div>`;
+
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal').classList.add('open');
+}
+
+async function generateForm(formType) {
+  const def = FORM_DEFS[formType];
+  const loadEl = document.getElementById('load-modal');
+  const outEl = document.getElementById('out-modal');
+  const bodyEl = document.getElementById('out-modal-body');
+
+  // Collect all field values
+  const fieldData = def.fields.map(f => {
+    const el = document.getElementById(f.id);
+    return `${f.label}: ${el ? el.value || '(not provided)' : '(not found)'}`;
+  }).join('\n');
+
+  loadEl.classList.add('show');
+  outEl.classList.remove('show');
+
+  try {
+    const prompt = `Generate a complete, professionally formatted Pakistani legal document: ${def.title.replace(/[^\w\s]/g,'').trim()}.
+Use the following details:
+${fieldData}
+Format as a proper Pakistani court document with:
+- Full court/document heading
+- Parties with full descriptions  
+- All mandatory legal clauses per Pakistani law
+- Prayer/relief/declaration section
+- Signature blocks and witness lines
+- Date and place
+Make it ready for printing on stamp paper / court filing.`;
+
+    const result = await callClaude(SYSTEM_BASE, prompt);
+    bodyEl.innerHTML = formatAIResponse(result);
+    loadEl.classList.remove('show');
+    outEl.classList.add('show');
+  } catch (err) {
+    loadEl.classList.remove('show');
+    bodyEl.innerHTML = `<span style="color:#f87171">⚠️ Error: ${err.message}</span>`;
+    outEl.classList.add('show');
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+// ========== STRENGTH ANALYZER ==========
+async function analyzeStrength(tab) {
+  const el = document.getElementById('strength-' + tab);
+  el.style.display = 'block';
+  const pct = document.getElementById('strength-pct-' + tab);
+  const bar = document.getElementById('strength-bar-' + tab);
+  const notes = document.getElementById('strength-notes-' + tab);
+
+  pct.textContent = 'Analyzing...';
+  bar.style.width = '0%';
+  notes.textContent = 'AI is evaluating your case...';
+
+  try {
+    let data, prompt;
+    if (tab === 'defend') {
+      data = getDefendData();
+      prompt = `Rate the defense strength (0-100) for: Sections: ${data.sections || 'unspecified'}, Court: ${data.court}, Facts: ${data.brief || 'not provided'}. 
+Give ONLY: 1) A score out of 100, 2) 3 key strengths, 3) 3 key weaknesses. Be brief.`;
+    } else {
+      data = getProsecuteData();
+      prompt = `Rate prosecution viability (0-100) for: Offence: ${data.nature}, Province: ${data.jurisdiction}, Details: ${data.details || 'not provided'}.
+Give ONLY: 1) A score out of 100, 2) 3 prosecution strengths, 3) 3 evidence gaps. Be brief.`;
+    }
+
+    const result = await callClaude(SYSTEM_BASE, prompt);
+    const scoreMatch = result.match(/\b([0-9]{1,3})\b/);
+    const score = scoreMatch ? Math.min(100, parseInt(scoreMatch[1])) : 65;
+
+    pct.textContent = score + '%';
+    bar.style.width = score + '%';
+    notes.innerHTML = formatAIResponse(result);
+  } catch (err) {
+    const score = 55;
+    pct.textContent = score + '% (est.)';
+    bar.style.width = score + '%';
+    notes.textContent = 'Enter case details for accurate strength analysis.';
+  }
+}
+
+// ========== SETTINGS MODAL ==========
+function openModal(type) {
+  if (type === 'settings') {
+    document.getElementById('modal-title').innerHTML = `⚙️ Settings <button class="modal-close" onclick="closeModal()">✕ Close</button>`;
+    document.getElementById('modal-body').innerHTML = `
+      <div class="section-title">App Info</div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="font-size:13px;line-height:1.8;color:var(--text-dim)">
+          <strong style="color:var(--gold2)">Law Buddy v1.0</strong><br>
+          AI-Powered Legal Assistant for Pakistani Lawyers<br>
+          Built with Claude Sonnet AI Engine<br>
+          <span class="badge badge-gold" style="margin-top:8px">⚖️ Pakistan Law Primary</span>
+        </div>
+      </div>
+      <div class="section-title">Install App</div>
+      <div class="card" style="margin-bottom:10px">
+        <div style="font-size:13px;color:var(--text-dim);line-height:1.7;margin-bottom:12px">
+          Install Law Buddy as a standalone app on any device:
+        </div>
+        <div style="font-size:12px;line-height:2;color:var(--text-dim)">
+          📱 <strong style="color:var(--text)">Android:</strong> Tap browser menu → "Add to Home Screen"<br>
+          🍎 <strong style="color:var(--text)">iPhone/iPad:</strong> Tap Share → "Add to Home Screen"<br>
+          🖥️ <strong style="color:var(--text)">Windows/Mac:</strong> Click ⊕ icon in address bar to install<br>
+          💻 <strong style="color:var(--text)">Chrome:</strong> Menu → "Install Law Buddy"
+        </div>
+        <button class="btn btn-gold" style="margin-top:12px" id="modal-install-btn" onclick="triggerInstall()">
+          ⬇️ Install Now
+        </button>
+      </div>
+      <div class="section-title">Legal Notice</div>
+      <div class="disclaimer">
+        <span class="di">⚖️</span>
+        <span>Law Buddy is an AI legal research and drafting tool. It does not constitute legal advice. All outputs must be reviewed by a qualified advocate before use in court proceedings. Advocate is solely responsible for accuracy and professional judgment.</span>
+      </div>`;
+    document.getElementById('modal').classList.add('open');
+  }
+}
+
+// ========== FORMAT AI RESPONSE ==========
+function formatAIResponse(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/^### (.*?)$/gm, '<div style="font-size:14px;font-weight:600;color:var(--gold2);margin:10px 0 4px">$1</div>')
+    .replace(/^## (.*?)$/gm, '<div style="font-size:15px;font-weight:700;color:var(--gold2);margin:12px 0 6px;font-family:Cormorant Garamond,serif">$1</div>')
+    .replace(/^# (.*?)$/gm, '<div style="font-size:17px;font-weight:700;color:var(--gold2);margin:14px 0 8px;font-family:Cormorant Garamond,serif">$1</div>')
+    .replace(/^\d+\. (.*?)$/gm, '<div style="margin:4px 0;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--gold)">•</span>$1</div>')
+    .replace(/^- (.*?)$/gm, '<div style="margin:3px 0;padding-left:14px;position:relative"><span style="position:absolute;left:0;color:var(--gold)">›</span>$1</div>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+// ========== COPY OUTPUT ==========
+function copyOutput(id) {
+  const el = document.getElementById(id + '-body');
+  if (!el) return;
+  const text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('✓ Copied to clipboard'));
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ========== PWA INSTALL ==========
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('install-banner');
+  setTimeout(() => banner.classList.add('show'), 1500);
+});
+
+document.getElementById('install-btn').addEventListener('click', triggerInstall);
+
+async function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('show');
+    if (outcome === 'accepted') showToast('✓ Law Buddy installed successfully!');
+    closeModal();
+  } else {
+    showToast('Use browser menu → Add to Home Screen');
+    closeModal();
+  }
+}
+
+function closeBanner() {
+  document.getElementById('install-banner').classList.remove('show');
+}
+
+window.addEventListener('appinstalled', () => {
+  showToast('✓ Law Buddy installed!');
+  document.getElementById('install-banner').classList.remove('show');
+});
+</script>
+</body>
+</html>

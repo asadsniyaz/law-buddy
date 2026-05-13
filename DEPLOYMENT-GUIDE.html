@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Law Buddy — GitHub Deployment Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e; --surface: #111827; --surface2: #1a2235; --surface3: #212d42;
+    --gold: #c9a84c; --gold2: #e8c96a; --gold-dim: rgba(201,168,76,0.12);
+    --text: #e8e4d8; --text-dim: #8a8a8a; --border: rgba(201,168,76,0.2);
+    --green: #4ade80; --blue: #60a5fa; --red: #f87171;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* HEADER */
+  .guide-header {
+    text-align: center; padding: 40px 20px 30px;
+    border-bottom: 1px solid var(--border); margin-bottom: 32px;
+  }
+  .guide-header .icon { font-size: 48px; margin-bottom: 12px; }
+  .guide-header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; color: var(--gold2); font-weight: 700; margin-bottom: 8px;
+  }
+  .guide-header p { color: var(--text-dim); font-size: 14px; line-height: 1.6; }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex; gap: 0; margin-bottom: 32px;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+  }
+  .progress-step {
+    flex: 1; padding: 10px 4px; text-align: center;
+    font-size: 11px; font-weight: 500; color: var(--text-dim);
+    background: var(--surface2); border-right: 1px solid var(--border);
+    line-height: 1.3;
+  }
+  .progress-step:last-child { border-right: none; }
+  .progress-step .ps-num {
+    display: block; font-size: 16px; margin-bottom: 3px;
+  }
+  .progress-step.done { background: var(--gold-dim); color: var(--gold2); }
+
+  /* STEP CARD */
+  .step-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 16px; overflow: hidden;
+  }
+  .step-header {
+    padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: #0a0f1e; font-weight: 700; font-size: 15px;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .step-title { font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 700; color: var(--gold2); }
+  .step-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+  .step-body { padding: 18px; }
+
+  /* INSTRUCTION ITEMS */
+  .instr { display: flex; gap: 12px; margin-bottom: 14px; align-items: flex-start; }
+  .instr-dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--gold-dim); border: 1px solid var(--border);
+    color: var(--gold2); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .instr-text { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .instr-text strong { color: var(--gold2); }
+  .instr-text em { color: var(--text-dim); font-style: normal; font-size: 12px; }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: #050a15; border: 1px solid var(--border);
+    border-left: 3px solid var(--gold); border-radius: 8px;
+    padding: 12px 14px; margin: 10px 0;
+    font-family: 'DM Mono', monospace; font-size: 12px;
+    color: var(--green); line-height: 1.8; overflow-x: auto;
+    position: relative;
+  }
+  .code-block .comment { color: var(--text-dim); }
+  .code-block .cmd { color: var(--green); }
+  .code-block .file { color: var(--blue); }
+  .code-block .url { color: var(--gold2); text-decoration: underline; }
+
+  .copy-code {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--gold-dim); border: 1px solid var(--border);
+    color: var(--gold); border-radius: 6px; padding: 3px 8px;
+    font-size: 10px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  }
+
+  /* SCREENSHOT MOCKUP */
+  .mockup {
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; margin: 12px 0;
+    font-size: 12px; color: var(--text-dim); line-height: 2;
+  }
+  .mockup .mrow { display: flex; align-items: center; gap: 8px; }
+  .mockup .mbtn {
+    background: var(--gold-dim); border: 1px solid var(--gold);
+    color: var(--gold2); border-radius: 5px; padding: 2px 8px;
+    font-size: 11px; font-weight: 500;
+  }
+  .mockup .mfield {
+    background: #050a15; border: 1px solid var(--border);
+    border-radius: 5px; padding: 3px 8px; font-family: 'DM Mono', monospace;
+    color: var(--blue); font-size: 11px; flex: 1;
+  }
+
+  /* TIPS */
+  .tip {
+    background: rgba(74,222,128,0.05); border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 8px; padding: 12px 14px; margin: 10px 0;
+    font-size: 12px; line-height: 1.7; color: var(--text-dim);
+    display: flex; gap: 8px;
+  }
+  .tip .ti { flex-shrink: 0; font-size: 16px; }
+  .warn {
+    background: rgba(248,113,113,0.05); border: 1px solid rgba(248,113,113,0.2);
+    border-radius: 8px; padding: 12px 14px; margin: 10px 0;
+    font-size: 12px; line-height: 1.7; color: var(--text-dim);
+    display: flex; gap: 8px;
+  }
+  .warn .wi { flex-shrink: 0; font-size: 16px; }
+
+  /* SHARE SECTION */
+  .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .share-card {
+    background: var(--surface3); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; text-align: center;
+  }
+  .share-card .sc-icon { font-size: 28px; margin-bottom: 8px; }
+  .share-card .sc-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .share-card .sc-text { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+  .share-card .sc-url {
+    background: #050a15; border: 1px solid var(--border);
+    border-radius: 5px; padding: 5px 8px; margin-top: 8px;
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--gold2);
+    word-break: break-all;
+  }
+
+  /* FINAL BOX */
+  .final-box {
+    background: linear-gradient(135deg, var(--surface2), var(--surface3));
+    border: 1px solid var(--gold); border-radius: var(--radius);
+    padding: 24px; text-align: center; margin-top: 24px;
+  }
+  .final-box h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px; color: var(--gold2); margin-bottom: 10px;
+  }
+  .final-box p { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+  .final-box .url-display {
+    background: #050a15; border: 1px solid var(--gold);
+    border-radius: 8px; padding: 12px 16px; margin: 16px 0;
+    font-family: 'DM Mono', monospace; font-size: 14px; color: var(--gold2);
+  }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+  @media (max-width: 500px) {
+    .share-grid { grid-template-columns: 1fr; }
+    .progress-step { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="guide-header">
+    <div class="icon">⚖️</div>
+    <h1>Law Buddy — GitHub Deployment Guide</h1>
+    <p>Complete step-by-step guide to host your app free on GitHub Pages<br>and share it with anyone in the world.</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-step done"><span class="ps-num">✓</span>App Built</div>
+    <div class="progress-step done"><span class="ps-num">1</span>GitHub Account</div>
+    <div class="progress-step done"><span class="ps-num">2</span>Create Repo</div>
+    <div class="progress-step done"><span class="ps-num">3</span>Upload Files</div>
+    <div class="progress-step done"><span class="ps-num">4</span>Enable Pages</div>
+    <div class="progress-step done"><span class="ps-num">5</span>Go Live & Share</div>
+  </div>
+
+  <!-- WHAT YOU NEED -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">📦</div>
+      <div>
+        <div class="step-title">What You Have (Your App Files)</div>
+        <div class="step-sub">Download all 4 files from Claude — keep them in one folder</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="code-block">
+        <span class="comment"># Your Law Buddy folder should contain:</span><br>
+        <span class="file">law-buddy/</span><br>
+        <span class="file">├── index.html</span>    <span class="comment">← Main app (64KB)</span><br>
+        <span class="file">├── manifest.json</span> <span class="comment">← PWA install config</span><br>
+        <span class="file">├── sw.js</span>         <span class="comment">← Offline service worker</span><br>
+        <span class="file">└── README.md</span>     <span class="comment">← App description</span>
+      </div>
+      <div class="tip">
+        <span class="ti">✅</span>
+        <span>All 4 files are provided by Claude above. Download each one individually. Make sure the filenames are exactly as shown — no capital letters, no spaces.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Create a GitHub Account</div>
+        <div class="step-sub">Free — takes 2 minutes — github.com</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instr">
+        <div class="instr-dot">A</div>
+        <div class="instr-text">Go to <strong>github.com</strong> on your phone or computer.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">B</div>
+        <div class="instr-text">Click <strong>"Sign Up"</strong> → Enter your email, create a password, choose a username. <em>(Example username: lawyerpakistan or tariqlaw — this becomes part of your app URL)</em></div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">C</div>
+        <div class="instr-text">Verify your email address when GitHub sends you a confirmation email.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">D</div>
+        <div class="instr-text">Select the <strong>Free plan</strong> — it includes GitHub Pages hosting at no cost.</div>
+      </div>
+      <div class="tip">
+        <span class="ti">💡</span>
+        <span>Your GitHub username becomes part of your app URL. Choose something professional like your name or law firm name. Example: username <strong>tariqadvocate</strong> → app URL will be <strong>tariqadvocate.github.io/law-buddy</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Create a New Repository</div>
+        <div class="step-sub">A repository is a folder on GitHub that holds your app</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instr">
+        <div class="instr-dot">A</div>
+        <div class="instr-text">After logging in, click the <strong>green "New"</strong> button on the left side, or click the <strong>"+"</strong> icon at the top right → "New repository".</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">B</div>
+        <div class="instr-text">Fill in the form exactly like this:</div>
+      </div>
+      <div class="mockup">
+        <div class="mrow" style="margin-bottom:8px">
+          <span style="width:140px;font-size:11px">Repository name:</span>
+          <span class="mfield">law-buddy</span>
+        </div>
+        <div class="mrow" style="margin-bottom:8px">
+          <span style="width:140px;font-size:11px">Description:</span>
+          <span class="mfield">AI Legal Partner — Pakistani Court Assistant</span>
+        </div>
+        <div class="mrow" style="margin-bottom:8px">
+          <span style="width:140px;font-size:11px">Visibility:</span>
+          <span class="mbtn">● Public</span>
+          <span style="font-size:11px;color:var(--text-dim);margin-left:8px">(must be Public for free hosting)</span>
+        </div>
+        <div class="mrow">
+          <span style="width:140px;font-size:11px">Add README:</span>
+          <span style="font-size:11px">☑ Check this box</span>
+        </div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">C</div>
+        <div class="instr-text">Click the <strong>green "Create repository"</strong> button at the bottom. Your repository is now created!</div>
+      </div>
+      <div class="warn">
+        <span class="wi">⚠️</span>
+        <span>The repository name <strong>must be</strong> <code style="color:var(--gold2)">law-buddy</code> (lowercase, with hyphen). This is what appears in your app URL.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Upload Your App Files</div>
+        <div class="step-sub">No coding needed — drag & drop upload</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instr">
+        <div class="instr-dot">A</div>
+        <div class="instr-text">Inside your new repository, click <strong>"uploading an existing file"</strong> (shown as a link in the empty repo), or click <strong>"Add file" → "Upload files"</strong> button.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">B</div>
+        <div class="instr-text"><strong>Drag and drop all 4 files</strong> into the upload area, OR click "choose your files" and select them all at once:</div>
+      </div>
+      <div class="code-block">
+        <span class="comment"># Upload ALL these files at once:</span><br>
+        <span class="file">index.html</span><br>
+        <span class="file">manifest.json</span><br>
+        <span class="file">sw.js</span><br>
+        <span class="file">README.md</span>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">C</div>
+        <div class="instr-text">Wait for all files to finish uploading (you'll see a green checkmark next to each one).</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">D</div>
+        <div class="instr-text">Scroll down to the <strong>"Commit changes"</strong> section. In the message box type: <code style="color:var(--gold2);background:#050a15;padding:2px 6px;border-radius:4px">Initial upload of Law Buddy app</code></div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">E</div>
+        <div class="instr-text">Click the <strong>green "Commit changes"</strong> button. Your files are now saved on GitHub!</div>
+      </div>
+      <div class="tip">
+        <span class="ti">📱</span>
+        <span>On mobile: tap "Add file" → "Upload files" → tap the cloud/file icon to browse and select files from your phone's storage (Downloads folder).</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Enable GitHub Pages (Go Live)</div>
+        <div class="step-sub">This turns your repository into a live website — takes 30 seconds</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instr">
+        <div class="instr-dot">A</div>
+        <div class="instr-text">In your repository, click the <strong>"Settings"</strong> tab (the gear icon, in the top menu bar of the repo).</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">B</div>
+        <div class="instr-text">In the left sidebar, scroll down and click <strong>"Pages"</strong> (under the "Code and automation" section).</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">C</div>
+        <div class="instr-text">Under <strong>"Source"</strong>, click the dropdown that says "None" and select <strong>"Deploy from a branch"</strong>.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">D</div>
+        <div class="instr-text">Under <strong>"Branch"</strong>, select <strong>"main"</strong> from the dropdown, keep the folder as <strong>"/ (root)"</strong>, then click <strong>"Save"</strong>.</div>
+      </div>
+      <div class="mockup">
+        <div style="margin-bottom:8px;font-size:12px;color:var(--gold2);font-weight:600">GitHub Pages Settings:</div>
+        <div class="mrow" style="margin-bottom:6px">
+          <span style="width:100px;font-size:11px">Source:</span>
+          <span class="mbtn">Deploy from a branch</span>
+        </div>
+        <div class="mrow" style="margin-bottom:6px">
+          <span style="width:100px;font-size:11px">Branch:</span>
+          <span class="mbtn">main</span>
+          <span class="mbtn" style="margin-left:6px">/ (root)</span>
+          <span class="mbtn" style="margin-left:6px;background:var(--green);color:#0a0f1e;border-color:var(--green)">Save</span>
+        </div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">E</div>
+        <div class="instr-text">GitHub will show a message: <em>"Your site is being deployed..."</em> Wait 1–3 minutes, then refresh the page. You'll see a <strong>green box</strong> with your live URL!</div>
+      </div>
+      <div class="tip">
+        <span class="ti">🎉</span>
+        <span>Your live URL will be: <strong style="color:var(--gold2)">https://YOUR-USERNAME.github.io/law-buddy</strong> — this is your permanent app address, works forever for free!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Verify Your App is Live</div>
+        <div class="step-sub">Test on different devices before sharing</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instr">
+        <div class="instr-dot">A</div>
+        <div class="instr-text">Open your URL in a browser: <code style="color:var(--gold2);background:#050a15;padding:2px 6px;border-radius:4px">https://YOUR-USERNAME.github.io/law-buddy</code></div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">B</div>
+        <div class="instr-text">You should see the <strong>Law Buddy app</strong> with the dark gold theme, 3 tabs (Defend, Prosecute, Forms), and the install banner at the top.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">C</div>
+        <div class="instr-text">Test the AI: Go to the Defend tab → fill in any case details → tap "Defense Strategy" → the AI should generate a legal response.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">D</div>
+        <div class="instr-text">Test install: On your phone, tap <strong>"Install"</strong> on the banner or use browser menu → "Add to Home Screen". The app should appear on your home screen like a native app.</div>
+      </div>
+      <div class="warn">
+        <span class="wi">⚠️</span>
+        <span>If the page shows a 404 error, wait another 2–3 minutes and refresh. GitHub Pages can take up to 5 minutes on first deployment. Also double-check that your file is named exactly <strong>index.html</strong> (not Index.html or index.HTML).</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- SHARING -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">📤</div>
+      <div>
+        <div class="step-title">How to Share Law Buddy</div>
+        <div class="step-sub">Multiple ways to share — pick what works best</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="share-grid">
+        <div class="share-card">
+          <div class="sc-icon">💬</div>
+          <div class="sc-title">WhatsApp / SMS</div>
+          <div class="sc-text">Simply send the link. Recipients tap it, app opens in their browser, they install it.</div>
+          <div class="sc-url">wa.me/?text=Try+Law+Buddy+AI%3A+https%3A%2F%2FYOUR-USERNAME.github.io%2Flaw-buddy</div>
+        </div>
+        <div class="share-card">
+          <div class="sc-icon">📧</div>
+          <div class="sc-title">Email</div>
+          <div class="sc-text">Send a professional email with the link to colleagues, clients, or bar association.</div>
+          <div class="sc-url">https://YOUR-USERNAME.github.io/law-buddy</div>
+        </div>
+        <div class="share-card">
+          <div class="sc-icon">📲</div>
+          <div class="sc-title">QR Code</div>
+          <div class="sc-text">Generate a QR code for your business card, letterhead, or courtroom notice board.</div>
+          <div class="sc-url">qr-code-generator.com → paste your URL</div>
+        </div>
+        <div class="share-card">
+          <div class="sc-icon">🔗</div>
+          <div class="sc-title">LinkedIn / Social</div>
+          <div class="sc-text">Post about your AI legal tool to build your professional profile.</div>
+          <div class="sc-url">linkedin.com → Post with your app link</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="font-size:13px;font-weight:600;color:var(--gold2);margin-bottom:12px">📋 Ready-to-Send WhatsApp Message:</div>
+      <div class="code-block" style="color:var(--text)">
+Assalam o Alaikum!<br><br>
+I've launched <strong>Law Buddy</strong> — a free AI-powered legal assistant<br>
+built specifically for Pakistani lawyers.<br><br>
+✅ Defend clients with AI case law research<br>
+✅ Build prosecution strategies & draft FIRs<br>
+✅ Auto-generate court forms (Vakalatnama, Affidavit, etc.)<br>
+✅ References: PLD, SCMR, YLR & international courts<br>
+✅ Works on Android, iPhone & Windows<br>
+✅ Install as an app — no download needed<br><br>
+🔗 Try it free: https://YOUR-USERNAME.github.io/law-buddy<br><br>
+Share with your lawyer colleagues. JazakAllah!
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="font-size:13px;font-weight:600;color:var(--gold2);margin-bottom:12px">🖨️ Add to Letterhead / Business Card:</div>
+      <div class="mockup" style="text-align:center">
+        <div style="font-size:14px;color:var(--gold2);font-weight:600;margin-bottom:4px">⚖️ Law Buddy — AI Legal Assistant</div>
+        <div style="font-size:12px;color:var(--text-dim)">https://YOUR-USERNAME.github.io/law-buddy</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:6px">[QR Code here — generate at qr-code-generator.com]</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPDATE APP -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">🔄</div>
+      <div>
+        <div class="step-title">How to Update the App Later</div>
+        <div class="step-sub">When Claude gives you an improved version</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instr">
+        <div class="instr-dot">1</div>
+        <div class="instr-text">Go to your repository on github.com → click on the file you want to update (e.g., <strong>index.html</strong>).</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">2</div>
+        <div class="instr-text">Click the <strong>pencil icon ✏️</strong> (Edit this file) at the top right of the file view.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">3</div>
+        <div class="instr-text">Select all the old code (Ctrl+A or Cmd+A), delete it, paste the new code from Claude.</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">4</div>
+        <div class="instr-text">Click <strong>"Commit changes"</strong> → your live app updates automatically within 1–2 minutes!</div>
+      </div>
+      <div class="tip">
+        <span class="ti">✨</span>
+        <span>Alternatively, go to <strong>Add file → Upload files</strong> and re-upload the new file — GitHub will replace the old one automatically.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM DOMAIN -->
+  <div class="step-card">
+    <div class="step-header">
+      <div class="step-num">🌐</div>
+      <div>
+        <div class="step-title">Optional: Get a Custom Domain</div>
+        <div class="step-sub">e.g., lawbuddy.pk or yourname-law.com</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="instr">
+        <div class="instr-dot">1</div>
+        <div class="instr-text">Buy a domain from <strong>domains.pk</strong> (~Rs. 2,500/year for .pk) or <strong>namecheap.com</strong> (~$10/year for .com).</div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">2</div>
+        <div class="instr-text">In your domain registrar's DNS settings, add a <strong>CNAME record</strong>: point <code style="color:var(--gold2)">www</code> → <code style="color:var(--gold2)">YOUR-USERNAME.github.io</code></div>
+      </div>
+      <div class="instr">
+        <div class="instr-dot">3</div>
+        <div class="instr-text">In GitHub → Settings → Pages → Custom domain: type your domain and save. GitHub gives you a free SSL certificate automatically.</div>
+      </div>
+      <div class="tip">
+        <span class="ti">💡</span>
+        <span>This step is <strong>completely optional</strong>. Your free <code style="color:var(--gold2)">github.io</code> URL works perfectly and is professional enough to share. A custom domain just looks more branded.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL -->
+  <div class="final-box">
+    <h2>🎉 Your Law Buddy is Live!</h2>
+    <p>Once deployed, your permanent app URL will be:</p>
+    <div class="url-display">https://YOUR-USERNAME.github.io/law-buddy</div>
+    <p style="margin-bottom:16px">Share this link with anyone. They can open it in any browser on any device and install it as a native app — <strong>no app store, no download, no cost.</strong></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <span style="background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.3);color:#4ade80;padding:6px 14px;border-radius:20px;font-size:12px">✓ Free forever</span>
+      <span style="background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.3);color:#60a5fa;padding:6px 14px;border-radius:20px;font-size:12px">✓ Works on all devices</span>
+      <span style="background:var(--gold-dim);border:1px solid var(--border);color:var(--gold2);padding:6px 14px;border-radius:20px;font-size:12px">✓ Installable as app</span>
+      <span style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);color:#f87171;padding:6px 14px;border-radius:20px;font-size:12px">✓ No coding needed</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
